@@ -73,6 +73,8 @@ function renderResult(data) {
     ? '<path d="M20 6 9 17l-5-5"/>'
     : '<path d="M18 6 6 18M6 6l12 12"/>';
   $('#result-card').innerHTML = `
+    <h2>Resultado</h2>
+    <div class="result-body">
     <div class="verdict ${ok ? 'ok' : 'bad'}">
       <svg viewBox="0 0 24 24">${icon}</svg>
       <div>
@@ -95,7 +97,9 @@ function renderResult(data) {
           <div class="accuracy-bar"><i style="width:${data.model.accuracy}%"></i></div>
         </dd>
       </div>
-    </dl>`;
+    </dl>
+    </div>`;
+  $('#result-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function renderHistory() {
