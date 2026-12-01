@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AquaLogic · Potabilidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" class="brand-icon" aria-hidden="true">
+        <path d="M12 2.5c-3.6 4.6-6.5 8.4-6.5 11.8A6.5 6.5 0 0 0 12 20.8a6.5 6.5 0 0 0 6.5-6.5C18.5 10.9 15.6 7.1 12 2.5Z"/>
+      </svg>
+      <div>
+        <strong>AquaLogic</strong>
+        <span>Sistema experto · Prolog</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="prediction">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 15l4-4 3 3 5-6"/></svg>
+        Predicción
+      </button>
+      <button class="nav-item" data-view="comparison">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M4 8h8M12 16h8"/></svg>
+        Comparación de modelos
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="status-dot" id="api-status"></span>
+      <span id="api-status-text">Conectando…</span>
+    </div>
+  </aside>
+
+  <main class="content">
+    <!-- PREDICCION -->
+    <section class="view active" id="view-prediction">
+      <header class="page-header">
+        <h1>Predicción de potabilidad</h1>
+        <p>Registrá una medición y el motor de inferencia en Prolog la clasificará con el modelo seleccionado.</p>
+      </header>
+
+      <div class="grid">
+        <form class="card" id="prediction-form" novalidate>
+          <h2>Nueva medición</h2>
+
+          <label class="field">
+            <span>Modelo</span>
+            <select id="model-select" required></select>
+            <small id="model-hint" class="hint"></small>
+          </label>
+
+          <div class="fields">
+            <label class="field">
+              <span>Hardness <em>dureza</em></span>
+              <div class="input-unit"><input type="number" name="hardness" step="any" min="0" required placeholder="80.0"><b>mg/L</b></div>
+            </label>
+            <label class="field">
+              <span>Solids <em>sólidos disueltos</em></span>
+              <div class="input-unit"><input type="number" name="solids" step="any" min="0" required placeholder="2000.0"><b>ppm</b></div>
+            </label>
+            <label class="field">
+              <span>Sulfate <em>sulfatos</em></span>
+              <div class="input-unit"><input type="number" name="sulfate" step="any" min="0" required placeholder="250.0"><b>mg/L</b></div>
+            </label>
+            <label class="field">
+              <span>Organic carbon <em>carbono orgánico</em></span>
+              <div class="input-unit"><input type="number" name="organic_carbon" step="any" min="0" required placeholder="10.0"><b>ppm</b></div>
+            </label>
+          </div>
+
+          <p class="form-error" id="form-error" role="alert"></p>
+          <button type="submit" class="btn-primary" id="submit-btn">Evaluar muestra</button>
+        </form>
+
+        <div class="card result-card" id="result-card" aria-live="polite">
+          <div class="result-empty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.6 4.6-6.5 8.4-6.5 11.8A6.5 6.5 0 0 0 12 20.8a6.5 6.5 0 0 0 6.5-6.5C18.5 10.9 15.6 7.1 12 2.5Z"/></svg>
+            <p>El resultado de la evaluación aparecerá acá.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Mediciones registradas</h2>
+          <button class="btn-ghost" id="clear-history">Limpiar</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hora</th><th>Hardness</th><th>Solids</th><th>Sulfate</th><th>Org. carbon</th><th>Modelo</th><th>Regla</th><th>Resultado</th>
+              </tr>
+            </thead>
+            <tbody id="history-body">
+              <tr class="empty-row"><td colspan="8">Todavía no hay mediciones.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARACION -->
+    <section class="view" id="view-comparison">
+      <header class="page-header">
+        <h1>Comparación de modelos</h1>
+        <p>Contrastá la accuracy, los hiperparámetros y las reglas de dos árboles de decisión.</p>
+      </header>
+      <div id="comparison-content"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

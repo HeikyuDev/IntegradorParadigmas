@@ -1,0 +1,9 @@
+# AI tooling
+.atl/
+.codegraph/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
