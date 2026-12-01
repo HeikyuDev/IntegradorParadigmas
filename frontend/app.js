@@ -44,6 +44,9 @@ function renderModelSelect() {
     .map((m) => `<option value="${m.id}">${m.name} — ${m.accuracy.toFixed(2)}%</option>`)
     .join('');
   updateModelHint();
+  $('#filter-model').innerHTML = '<option value="all">Todos</option>' + state.models
+    .map((m) => `<option value="${m.id}">${escapeHtml(m.name)}</option>`)
+    .join('');
 }
 
 function updateModelHint() {
@@ -102,13 +105,35 @@ function renderResult(data) {
   $('#result-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// ---------- History drawer ----------
+function visibleHistory() {
+  const result = $('#filter-result').value;
+  const model = $('#filter-model').value;
+  const [key, dir] = $('#sort-by').value.split('-');
+  const sign = dir === 'asc' ? 1 : -1;
+  const valueOf = (h) => (key === 'time' ? h.timestamp : h.input[key]);
+
+  return state.history
+    .filter((h) => result === 'all' || h.result.result === result)
+    .filter((h) => model === 'all' || h.result.model.id === model)
+    .sort((a, b) => sign * (valueOf(a) - valueOf(b)));
+}
+
 function renderHistory() {
+  const total = state.history.length;
+  const rows = visibleHistory();
+  $('#history-count').textContent = total;
+  $('#history-summary').textContent = rows.length === total
+    ? `${total} ${total === 1 ? 'medición' : 'mediciones'}`
+    : `${rows.length} de ${total} mediciones`;
+
   const body = $('#history-body');
-  if (state.history.length === 0) {
-    body.innerHTML = '<tr class="empty-row"><td colspan="8">Todavía no hay mediciones.</td></tr>';
+  if (rows.length === 0) {
+    const message = total === 0 ? 'Todavía no hay mediciones.' : 'Ninguna medición coincide con los filtros.';
+    body.innerHTML = `<tr class="empty-row"><td colspan="8">${message}</td></tr>`;
     return;
   }
-  body.innerHTML = state.history
+  body.innerHTML = rows
     .map((h) => `
       <tr>
         <td>${h.time}</td>
@@ -122,6 +147,22 @@ function renderHistory() {
       </tr>`)
     .join('');
 }
+
+function toggleHistory(open) {
+  $('#history-drawer').classList.toggle('open', open);
+  $('#history-drawer').setAttribute('aria-hidden', String(!open));
+  $('#open-history').setAttribute('aria-expanded', String(open));
+  $('#history-overlay').hidden = !open;
+  if (open) renderHistory();
+}
+
+$('#open-history').addEventListener('click', () => toggleHistory(true));
+$('#close-history').addEventListener('click', () => toggleHistory(false));
+$('#history-overlay').addEventListener('click', () => toggleHistory(false));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') toggleHistory(false);
+});
+['#filter-result', '#filter-model', '#sort-by'].forEach((sel) => $(sel).addEventListener('change', renderHistory));
 
 $('#model-select').addEventListener('change', updateModelHint);
 
@@ -141,7 +182,8 @@ $('#prediction-form').addEventListener('submit', async (event) => {
   try {
     const result = await predict(payload);
     renderResult(result);
-    state.history.unshift({ time: new Date().toLocaleTimeString(), input: payload, result });
+    const now = new Date();
+    state.history.unshift({ timestamp: now.getTime(), time: now.toLocaleTimeString(), input: payload, result });
     renderHistory();
   } catch (err) {
     error.textContent = err.message;

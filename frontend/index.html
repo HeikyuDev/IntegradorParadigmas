@@ -40,9 +40,16 @@
   <main class="content">
     <!-- PREDICCION -->
     <section class="view active" id="view-prediction">
-      <header class="page-header">
-        <h1>Predicción de potabilidad</h1>
-        <p>Registrá una medición y el motor de inferencia en Prolog la clasificará con el modelo seleccionado.</p>
+      <header class="page-header with-action">
+        <div>
+          <h1>Predicción de potabilidad</h1>
+          <p>Registrá una medición y el motor de inferencia en Prolog la clasificará con el modelo seleccionado.</p>
+        </div>
+        <button class="btn-secondary" id="open-history" aria-controls="history-drawer" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          Mediciones registradas
+          <span class="count" id="history-count">0</span>
+        </button>
       </header>
 
       <div class="grid">
@@ -86,24 +93,6 @@
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <h2>Mediciones registradas</h2>
-          <button class="btn-ghost" id="clear-history">Limpiar</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Hora</th><th>Hardness</th><th>Solids</th><th>Sulfate</th><th>Org. carbon</th><th>Modelo</th><th>Regla</th><th>Resultado</th>
-              </tr>
-            </thead>
-            <tbody id="history-body">
-              <tr class="empty-row"><td colspan="8">Todavía no hay mediciones.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
     </section>
 
     <!-- COMPARACION -->
@@ -115,6 +104,65 @@
       <div id="comparison-content"></div>
     </section>
   </main>
+
+  <!-- MEDICIONES REGISTRADAS -->
+  <div class="overlay" id="history-overlay" hidden></div>
+  <aside class="drawer" id="history-drawer" aria-hidden="true" aria-labelledby="history-title">
+    <div class="drawer-head">
+      <h2 id="history-title">Mediciones registradas</h2>
+      <button class="icon-btn" id="close-history" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="filters">
+      <label class="field">
+        <span>Resultado</span>
+        <select id="filter-result">
+          <option value="all">Todos</option>
+          <option value="potable">Potable</option>
+          <option value="no_potable">No potable</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Modelo</span>
+        <select id="filter-model">
+          <option value="all">Todos</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Ordenar por</span>
+        <select id="sort-by">
+          <option value="time-desc">Más recientes</option>
+          <option value="time-asc">Más antiguas</option>
+          <option value="hardness-desc">Hardness (mayor a menor)</option>
+          <option value="hardness-asc">Hardness (menor a mayor)</option>
+          <option value="solids-desc">Solids (mayor a menor)</option>
+          <option value="solids-asc">Solids (menor a mayor)</option>
+          <option value="sulfate-desc">Sulfate (mayor a menor)</option>
+          <option value="sulfate-asc">Sulfate (menor a mayor)</option>
+          <option value="organic_carbon-desc">Org. carbon (mayor a menor)</option>
+          <option value="organic_carbon-asc">Org. carbon (menor a mayor)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="drawer-summary">
+      <span id="history-summary">0 mediciones</span>
+      <button class="btn-ghost" id="clear-history">Limpiar todo</button>
+    </div>
+
+    <div class="table-wrap drawer-body">
+      <table>
+        <thead>
+          <tr>
+            <th>Hora</th><th>Hardness</th><th>Solids</th><th>Sulfate</th><th>Org. carbon</th><th>Modelo</th><th>Regla</th><th>Resultado</th>
+          </tr>
+        </thead>
+        <tbody id="history-body"></tbody>
+      </table>
+    </div>
+  </aside>
 
   <script src="app.js"></script>
 </body>
